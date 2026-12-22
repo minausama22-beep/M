@@ -1,0 +1,196 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>شجرة هدايا السنة الجديدة</title>
+<meta name="claude:search" content="شجرة كريسماس ثلاثية الأبعاد عليها صناديق هدايا ملونة. تكتب اسمك وتفتح صندوقًا واحدًا فتظهر لك آية من الإنجيل للسنة الجديدة.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* layout: full-screen 3D tree, title on top, one action at bottom, gift card overlay */
+:root{--sky:#14245c;--sky2:#3b1d6e;--snow:#fff;--gold:#ffd447;--red:#ef2d56;--card:#fffaf0;--ink:#2a1a4a;color-scheme:dark}
+html,body{height:100%;overflow:hidden}
+body{background:radial-gradient(circle at 50% 30%,var(--sky2),var(--sky) 75%);color:var(--snow);font-family:Cairo,Tahoma,sans-serif;direction:rtl}
+#stage{position:relative;height:100%}
+canvas{display:block;touch-action:none}
+header{position:absolute;top:12px;left:16px;right:16px;text-align:center;pointer-events:none}
+h1{margin:0;font-size:1.5rem;color:var(--gold);text-shadow:0 0 18px rgba(255,212,71,.5)}
+#hint{margin:2px 0;font-size:.95rem}
+footer{position:absolute;bottom:18px;left:16px;right:16px;display:flex;justify-content:center}
+button{font:800 1.05rem Cairo,Tahoma,sans-serif;border:0;border-radius:99px;padding:12px 28px;background:var(--red);color:var(--snow);cursor:pointer}
+button:disabled{opacity:.6}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.veil{position:fixed;inset:0;background:rgba(10,8,35,.72);display:grid;place-items:center;padding:16px;z-index:5;overflow:auto}
+.card{background:var(--card);color:var(--ink);border-radius:22px;border-top:14px solid var(--red);padding:22px;width:min(100%,360px);box-sizing:border-box;text-align:center;animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.4)}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}}
+input{font:500 1.1rem Cairo,Tahoma,sans-serif;width:100%;box-sizing:border-box;padding:10px;border:2px solid var(--ink);border-radius:12px;text-align:center;margin:8px 0 14px;background:#fff;color:var(--ink)}
+#who{font-size:1.6rem;font-weight:800;margin:0;color:var(--red);overflow-wrap:anywhere}
+#verse{font-family:Amiri,serif;font-size:1.5rem;line-height:2;margin:12px 0}
+#ref{margin:0 0 16px;font-weight:800}
+#wish{font-weight:800;font-size:1.15rem;margin:0 0 16px;color:var(--red)}
+</style>
+
+<div id="stage">
+  <header><h1>شجرة هدايا ٢٠٢٧</h1><p id="hint">لف الشجرة بإيدك واختار صندوق واحد</p></header>
+  <footer><button id="act">افتحلي صندوق</button></footer>
+</div>
+
+<div class="veil" id="ask">
+  <form class="card" id="form">
+    <h2>اختار هديتك 🎁</h2>
+    <label for="name">اسمك</label>
+    <input id="name" maxlength="30" required autocomplete="given-name">
+    <button>اختار هديتك</button>
+  </form>
+</div>
+
+<div class="veil" id="gift" hidden>
+  <div class="card">
+    <p id="who"></p>
+    <p id="verse"></p>
+    <p id="ref"></p>
+    <p id="wish"></p>
+    <button id="close">ارجع للشجرة</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const V=[
+["لأَنِّي عَرَفْتُ الأَفْكَارَ الَّتِي أَنَا مُفْتَكِرٌ بِهَا عَنْكُمْ، يَقُولُ الرَّبُّ، أَفْكَارَ سَلاَمٍ لاَ شَرّ، لأُعْطِيَكُمْ آخِرَةً وَرَجَاءً.","إرميا ٢٩: ١١"],
+["كَلَّلْتَ السَّنَةَ بِجُودِكَ، وَآثَارُكَ تَقْطُرُ دَسَمًا.","مزمور ٦٥: ١١"],
+["هأَنَذَا صَانِعٌ أَمْرًا جَدِيدًا. الآنَ يَنْبُتُ. أَلاَ تَعْرِفُونَهُ؟","إشعياء ٤٣: ١٩"],
+["إِنْ كَانَ أَحَدٌ فِي الْمَسِيحِ فَهُوَ خَلِيقَةٌ جَدِيدَةٌ: الأَشْيَاءُ الْعَتِيقَةُ قَدْ مَضَتْ، هُوَذَا الْكُلُّ قَدْ صَارَ جَدِيدًا.","٢ كورنثوس ٥: ١٧"],
+["إِنَّ مَرَاحِمَهُ لاَ تَزُولُ. هِيَ جَدِيدَةٌ فِي كُلِّ صَبَاحٍ.","مراثي ٣: ٢٢-٢٣"],
+["هَا أَنَا أَصْنَعُ كُلَّ شَيْءٍ جَدِيدًا!","رؤيا ٢١: ٥"],
+["اِفْرَحُوا فِي الرَّبِّ كُلَّ حِينٍ، وَأَقُولُ أَيْضًا: افْرَحُوا.","فيلبي ٤: ٤"],
+["وَتَلَذَّذْ بِالرَّبِّ فَيُعْطِيَكَ سُؤْلَ قَلْبِكَ.","مزمور ٣٧: ٤"],
+["تَشَدَّدْ وَتَشَجَّعْ! لاَ تَرْهَبْ وَلاَ تَرْتَعِبْ لأَنَّ الرَّبَّ إِلهَكَ مَعَكَ حَيْثُمَا تَذْهَبُ.","يشوع ١: ٩"],
+["لاَ تَخَفْ لأَنِّي مَعَكَ. لاَ تَتَلَفَّتْ لأَنِّي إِلهُكَ.","إشعياء ٤١: ١٠"],
+["الرَّبُّ يَحْفَظُ خُرُوجَكَ وَدُخُولَكَ مِنَ الآنَ وَإِلَى الدَّهْرِ.","مزمور ١٢١: ٨"],
+["أَلْقِ عَلَى الرَّبِّ أَعْمَالَكَ فَتُثَبَّتَ أَفْكَارُكَ.","أمثال ١٦: ٣"],
+["عَظَّمَ الرَّبُّ الْعَمَلَ مَعَنَا، وَصِرْنَا فَرِحِينَ.","مزمور ١٢٦: ٣"],
+["لأَنَّ فَرَحَ الرَّبِّ هُوَ قُوَّتُكُمْ.","نحميا ٨: ١٠"],
+["وَلْيَمْلأْكُمْ إِلهُ الرَّجَاءِ كُلَّ سُرُورٍ وَسَلاَمٍ فِي الإِيمَانِ.","رومية ١٥: ١٣"],
+["لاَ تَخَافُوا! فَهَا أَنَا أُبَشِّرُكُمْ بِفَرَحٍ عَظِيمٍ يَكُونُ لِجَمِيعِ الشَّعْبِ.","لوقا ٢: ١٠"],
+["أَسْتَطِيعُ كُلَّ شَيْءٍ فِي الْمَسِيحِ الَّذِي يُقَوِّينِي.","فيلبي ٤: ١٣"],
+["يُبَارِكُكَ الرَّبُّ وَيَحْرُسُكَ.","العدد ٦: ٢٤"],
+["لِيُعْطِكَ حَسَبَ قَلْبِكَ، وَيُتَمِّمْ كُلَّ رَأْيِكَ.","مزمور ٢٠: ٤"],
+["سَلاَمًا أَتْرُكُ لَكُمْ. سَلاَمِي أُعْطِيكُمْ.","يوحنا ١٤: ٢٧"],
+["الرَّبُّ رَاعِيَّ فَلاَ يُعْوِزُنِي شَيْءٌ.","مزمور ٢٣: ١"],
+["هذَا هُوَ الْيَوْمُ الَّذِي صَنَعَهُ الرَّبُّ، نَبْتَهِجُ وَنَفْرَحُ فِيهِ.","مزمور ١١٨: ٢٤"],
+["الرَّبُّ نُورِي وَخَلاَصِي، مِمَّنْ أَخَافُ؟","مزمور ٢٧: ١"],
+["لأَنَّهُ يُوصِي مَلاَئِكَتَهُ بِكَ لِكَيْ يَحْفَظُوكَ فِي كُلِّ طُرُقِكَ.","مزمور ٩١: ١١"]];
+const W=["سنة جديدة مليانة رجاء وأحلام حلوة بتتحقق ✨", "يا رب سنتك تبقى متكللة بالخير من أولها لآخرها 🌟", "مستنياك حاجات جديدة تفرح قلبك 🎉", "صفحة جديدة وبداية أحلى ليك 🤍", "كل صباح في السنة الجديدة ييجي بفرحة جديدة ☀️", "سنة كل حاجة فيها تتجدد للأحسن 🌱", "يا رب ضحكتك متفارقكش طول السنة 😄", "يا رب أمنيات قلبك تتحقق السنة دي 💛", "ادخل السنة الجديدة بقلب جامد ومتطمن 💪", "مش لوحدك، وسنتك هتبقى أمان وسلام 🕊️", "خطواتك كلها محفوظة ومتباركة 👣", "يا رب كل شغلك وخططك تنجح 🚀", "سنة تقول في آخرها: ربنا عمل معايا حاجات عظيمة 🎊", "فرحتك تبقى قوتك كل يوم 🌈", "يا رب قلبك يتملي سرور وسلام 💖", "أخبار مفرحة جاية في طريقها ليك 🎁", "سنة إنجازات وقوة جديدة ليك 🏆", "بركة في بيتك وصحتك وكل حبايبك 🏡", "يا رب اللي في قلبك يتحقق وزيادة ⭐", "سنة هادية ومليانة راحة بال 🌿", "سنة خير وشبع ومفيش حاجة تنقصك 🍯", "كل يوم في السنة الجديدة فرصة للفرحة 🥳", "سنة منورة من غير خوف ولا قلق 🕯️", "يا رب تفضل محفوظ إنت وكل اللي بتحبهم 👼"];
+const $=id=>document.getElementById(id);
+const KEY="xmas2027";
+let mine=null,name="",taken={},ref=null,boxes=[];
+try{mine=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(mine){name=mine.name;$("name").value=name}
+
+/* shared mode: only for signed-in viewers who may write */
+(async()=>{try{
+  const db=await window.claude?.use("db"), user=await window.claude?.use("user");
+  const id=user&&await user.id();
+  if(!db||!id)return;
+  ref=db.doc("picks/"+id);
+  db.collection("picks").onSnapshot(s=>{
+    taken={};
+    s.docs.forEach(d=>{const p=d.data();taken[p.box]=p.name;if(d.id===id){mine={box:p.box,name:p.name}}});
+    paint();
+  });
+}catch(e){ref=null}})();
+
+function paint(){
+  boxes.forEach((b,i)=>{
+    const open=(mine&&mine.box===i)||i in taken;
+    b.userData.lid.position.set(open?.2:0,open?.55:.27,0);
+    b.userData.lid.rotation.z=open?-.6:0;
+  });
+  $("act").textContent=mine?"شوف هديتي":"افتحلي صندوق";
+}
+function show(i){
+  $("who").textContent=mine.name;
+  $("verse").textContent=V[i%V.length][0];
+  $("ref").textContent=V[i%V.length][1];
+  $("wish").textContent=W[i%W.length];
+  $("gift").hidden=false;
+}
+function pick(i){
+  if(mine){ if(i===mine.box||i===null)show(mine.box); else $("hint").textContent="ليك صندوق واحد بس 😊 دوس «شوف هديتي»"; return}
+  if(i===null){const free=boxes.map((_,k)=>k).filter(k=>!(k in taken));const l=free.length?free:boxes.map((_,k)=>k);i=l[Math.floor(Math.random()*l.length)]}
+  else if(i in taken){$("hint").textContent="الصندوق ده فتحه "+taken[i]+"، اختار غيره";return}
+  mine={box:i,name};
+  try{localStorage.setItem(KEY,JSON.stringify(mine))}catch(e){}
+  ref?.set({box:i,name}).catch(()=>{});
+  paint();setTimeout(()=>show(i),350);
+}
+$("form").onsubmit=e=>{e.preventDefault();const v=$("name").value.trim();if(!v)return;name=v;$("ask").hidden=true};
+$("close").onclick=()=>$("gift").hidden=true;
+$("act").onclick=()=>pick(null);
+
+try{
+const stage=$("stage");
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.prepend(R.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,100);
+scene.add(new THREE.HemisphereLight(0xffffff,0x443366,.85));
+const sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(3,6,5);scene.add(sun);
+const tree=new THREE.Group();scene.add(tree);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.5});
+const mesh=(g,c,y,p=tree)=>{const m=new THREE.Mesh(g,typeof c==="number"?mat(c):c);m.position.y=y;p.add(m);return m};
+mesh(new THREE.CylinderGeometry(.35,.45,1,16),0x8a5a33,-3.2);
+[[2.7,2.6,-1.5],[2.15,2.4,0],[1.55,2.2,1.45]].forEach(([r,h,y],i)=>mesh(new THREE.ConeGeometry(r,h,40),[0x0f8a4b,0x14a05a,0x1db86a][i],y));
+const star=new THREE.Shape();
+for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,r=i%2?.2:.48;star[i?"lineTo":"moveTo"](Math.cos(a)*r,Math.sin(a)*r)}
+mesh(new THREE.ExtrudeGeometry(star,{depth:.14,bevelEnabled:false}),new THREE.MeshBasicMaterial({color:0xffd447}),2.95);
+const lights=[];
+for(let i=0;i<90;i++){const t=i/90,y=-2.6+t*4.9,r=2.55*(1-t)+.25,a=t*Math.PI*12;
+  const l=mesh(new THREE.SphereGeometry(.06,8,8),new THREE.MeshBasicMaterial({color:[0xffd447,0xff6b8b,0x6be0ff,0xffffff][i%4]}),y);
+  l.position.x=Math.cos(a)*r;l.position.z=Math.sin(a)*r;lights.push(l)}
+const C=[0xef2d56,0xffd447,0x2ec4ff,0xff7a1a,0xb35cff,0xff5fc0];
+/* rings of small gifts hugging the branches */
+const edge=y=>Math.max(0,...[[2.7,2.6,-1.5],[2.15,2.4,0],[1.55,2.2,1.45]].map(([r,h,c])=>y>=c-h/2&&y<=c+h/2?r*(c+h/2-y)/h:0));
+for(let ring=0;ring<11;ring++){
+  const y=-2.6+ring*.47,r=edge(y)+.12,n=Math.floor(2*Math.PI*r/.72);
+  for(let k=0;k<n;k++){
+    const i=boxes.length,a=k/n*Math.PI*2+ring*.4,g=new THREE.Group();
+    g.position.set(Math.sin(a)*r,y,Math.cos(a)*r);g.rotation.y=a;g.userData.i=i;g.scale.setScalar(.7);
+    const col=C[i%6],rib=C[(i+1)%6]===0xffd447?0xffffff:C[(i+1)%6];
+    mesh(new THREE.BoxGeometry(.52,.46,.52),col,0,g);
+    mesh(new THREE.BoxGeometry(.11,.47,.54),rib,0,g);
+    const lid=new THREE.Group();g.add(lid);g.userData.lid=lid;
+    mesh(new THREE.BoxGeometry(.6,.13,.6),col,0,lid);
+    mesh(new THREE.BoxGeometry(.12,.14,.62),rib,0,lid);
+    [-.09,.09].forEach(x=>{const bow=mesh(new THREE.TorusGeometry(.08,.03,8,16),rib,.13,lid);bow.position.x=x;bow.rotation.z=x>0?-.5:.5});
+    tree.add(g);boxes.push(g);
+  }
+}
+const pts=[];for(let i=0;i<400;i++)pts.push((Math.random()-.5)*14,(Math.random()-.5)*12,(Math.random()-.5)*10);
+const sg=new THREE.BufferGeometry();sg.setAttribute("position",new THREE.Float32BufferAttribute(pts,3));
+const snow=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.06}));scene.add(snow);
+function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h);cam.aspect=w/h;
+  cam.position.set(0,.6,Math.max(12,9.2/cam.aspect));cam.lookAt(0,0,0);cam.updateProjectionMatrix()}
+addEventListener("resize",size);size();paint();
+let down=null,last=0,moved=0,idle=0;
+const el=R.domElement,ray=new THREE.Raycaster();
+el.onpointerdown=e=>{down=last=e.clientX;moved=0;el.setPointerCapture(e.pointerId)};
+el.onpointermove=e=>{if(down===null)return;const d=e.clientX-last;last=e.clientX;tree.rotation.y+=d*.01;moved+=Math.abs(d)};
+el.onpointercancel=()=>down=null;
+el.onpointerup=e=>{if(down===null)return;down=null;idle=performance.now();if(moved>8)return;
+  const b=el.getBoundingClientRect();
+  ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:-(e.clientY-b.top)/b.height*2+1},cam);
+  let o=ray.intersectObjects(tree.children,true)[0]?.object;
+  while(o&&o.userData.i===undefined)o=o.parent;
+  if(o)pick(o.userData.i)};
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+(function loop(t){
+  if(!calm){
+    if(down===null&&t-idle>2000)tree.rotation.y+=.0025;
+    snow.position.y=-((t||0)*.0004%2);
+    lights.forEach((l,i)=>l.scale.setScalar(1+.35*Math.sin((t||0)*.004+i)));
+  }
+  R.render(scene,cam);requestAnimationFrame(loop)})(0);
+}catch(e){$("hint").textContent="الشجرة مش ظاهرة على الجهاز ده، دوس الزرار تحت وافتح هديتك"}
+</script>
+
+</body></html>
